@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sükûn | Yapmama Sayacı & İrade Takipçisi</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Newsreader (Editorial Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['Newsreader', 'Georgia', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        alabaster: {
+                            50: '#FAF9F6',
+                            100: '#F4F1EA',
+                            200: '#E8E2D5',
+                            300: '#D5CBB8',
+                        },
+                        ink: {
+                            950: '#121312',
+                            900: '#1A1C1A',
+                            800: '#242724',
+                            700: '#353935',
+                            500: '#5C615C',
+                            400: '#848A84',
+                        },
+                        sage: {
+                            50: '#F2F6F3',
+                            100: '#E1ECE4',
+                            500: '#4A7C59',
+                            600: '#3A6347',
+                            700: '#2D4E38',
+                        },
+                        terracotta: {
+                            50: '#FDF5F2',
+                            100: '#FAE6DF',
+                            500: '#C86D51',
+                            600: '#B0573C',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-primary: #FAF9F6;
+            --bg-card: #FFFFFF;
+            --border-subtle: #E8E2D5;
+            --text-primary: #1A1C1A;
+            --text-secondary: #5C615C;
+        }
+
+        html.dark {
+            --bg-primary: #121312;
+            --bg-card: #1A1C1A;
+            --border-subtle: #2A2E2A;
+            --text-primary: #F4F1EA;
+            --text-secondary: #9CA19C;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+            overflow-x: hidden;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Zarif Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(132, 138, 132, 0.3);
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(132, 138, 132, 0.5);
+        }
+
+        /* Bento Kart Mikro Animasyonları */
+        .bento-card {
+            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+        }
+        .bento-card:hover {
+            transform: translateY(-3px);
+        }
+
+        /* Dairesel İlerleme Halkası Animasyonu */
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        /* Modal Giriş Animasyonu */
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-modal {
+            animation: modalFadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 4-7-8 Nefes Halkası Geçişi */
+        #breath-circle {
+            transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-sage-500/20 selection:text-sage-700 dark:selection:text-sage-100">
+
+    <!-- Üst Gezinme Çubuğu (Editorial Minimalist Header) -->
+    <header class="sticky top-0 z-30 bg-[#FAF9F6]/85 dark:bg-[#121312]/85 backdrop-blur-md border-b border-alabaster-200 dark:border-ink-800 transition-colors">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3.5 flex items-center justify-between">
+            
+            <!-- Sol: Marka & Editorial Başlık -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-10 h-10 rounded-2xl bg-sage-500 text-white flex items-center justify-center shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-baseline gap-2">
+                        <h1 class="font-serif text-2xl font-semibold tracking-tight text-ink-900 dark:text-alabaster-50">
+                            Sükûn
+                        </h1>
+                        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-alabaster-100 dark:bg-ink-800 text-ink-500 dark:text-ink-400">
+                            Zinciri Kırma
+                        </span>
+                    </div>
+                    <p class="text-xs text-ink-500 dark:text-ink-400 hidden sm:block">
+                        Bilinçli kaçınma ve içsel disiplin günlüğü
+                    </p>
+                </div>
+            </div>
+
+            <!-- Sağ: Tema Değiştirici, Dürtü Kalkanı ve Yeni Hedef -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                
+                <!-- Tema Değiştirici (Sıcak Zen Aydınlık / Gece Modu) -->
+                <button onclick="toggleTheme()" id="themeToggleBtn" title="Temayı Değiştir"
+                    class="w-10 h-10 rounded-xl border border-alabaster-200 dark:border-ink-800 bg-white dark:bg-ink-900 text-ink-700 dark:text-alabaster-200 hover:bg-alabaster-100 dark:hover:bg-ink-800 flex items-center justify-center transition-all active:scale-95">
+                    <!-- Güneş İkonu (Karanlık modda görünür) -->
+                    <svg id="sunIcon" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- Ay İkonu (Aydınlık modda görünür) -->
+                    <svg id="moonIcon" class="w-4 h-4 block dark:hidden text-ink-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+
+                <!-- Acil Durum: Dürtü Geldi! Butonu -->
+                <button onclick="openUrgeModal(null)"
+                    class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 hover:bg-terracotta-100 dark:hover:bg-terracotta-500/25 text-terracotta-600 dark:text-terracotta-100 border border-terracotta-500/25 text-xs sm:text-sm font-semibold transition-all active:scale-95">
+                    <span class="w-2 h-2 rounded-full bg-terracotta-500 animate-ping"></span>
+                    <span>Dürtü Geldi!</span>
+                </button>
+
+                <!-- Yeni Hedef Ekle Butonu -->
+                <button onclick="openAddModal()"
+                    class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-ink-900 dark:bg-alabaster-50 hover:bg-ink-800 dark:hover:bg-alabaster-200 text-white dark:text-ink-950 text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-95">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    <span class="hidden sm:inline">Yeni Hedef</span>
+                    <span class="sm:hidden">Ekle</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+
+        <!-- Üst Bento Özet Bölümü (Editorial Karşılama + 3 İstatistik Kartı) -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 mb-9">
+            
+            <!-- Sol: Editorial Karşılama & Günün Sözü (6 Kolon) -->
+            <div class="lg:col-span-6 bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-6 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,28,26,0.03)]">
+                <div>
+                    <span class="inline-block text-[11px] font-semibold uppercase tracking-widest text-sage-600 dark:text-sage-500 mb-2">
+                        Günün Tefekkürü
+                    </span>
+                    <h2 class="font-serif text-2xl sm:text-[26px] leading-snug text-ink-900 dark:text-alabaster-50 font-medium">
+                        “Hayır dediğin her an, kendine verdiğin en değerli sözdür.”
+                    </h2>
+                </div>
+                <div class="mt-5 pt-4 border-t border-alabaster-100 dark:border-ink-800 flex items-center justify-between text-xs text-ink-500 dark:text-ink-400">
+                    <span id="currentDateDisplay">Bugün</span>
+                    <span class="italic font-serif text-sm text-ink-700 dark:text-alabaster-200">Sabırla, adım adım.</span>
+                </div>
+            </div>
+
+            <!-- Sağ: 3 İstatistik Bento Kartı (6 Kolon) -->
+            <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                
+                <!-- İstatistik 1: Toplam Aktif Seri -->
+                <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,28,26,0.03)]">
+                    <div class="w-9 h-9 rounded-xl bg-sage-50 dark:bg-sage-500/15 text-sage-600 dark:text-sage-500 flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-ink-500 dark:text-ink-400">Toplam Aktif Seri</p>
+                        <p id="statTotalDays" class="font-serif text-3xl font-semibold text-ink-900 dark:text-alabaster-50 mt-1 tabular-nums">0 Gün</p>
+                        <p id="statActiveHabitsSub" class="text-[11px] text-ink-400 mt-1">0 aktif hedef</p>
+                    </div>
+                </div>
+
+                <!-- İstatistik 2: En Uzun Rekor -->
+                <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,28,26,0.03)]">
+                    <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-ink-500 dark:text-ink-400">En Uzun Rekor</p>
+                        <p id="statBestRecord" class="font-serif text-3xl font-semibold text-ink-900 dark:text-alabaster-50 mt-1 tabular-nums">0 Gün</p>
+                        <p id="statBadgesSub" class="text-[11px] text-ink-400 mt-1">0 rozet kazanıldı</p>
+                    </div>
+                </div>
+
+                <!-- İstatistik 3: Bugünkü Durum -->
+                <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-5 flex flex-col justify-between shadow-[0_2px_12px_rgba(26,28,26,0.03)]">
+                    <div class="w-9 h-9 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-100 flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-xs font-medium text-ink-500 dark:text-ink-400">Bugünkü Durum</p>
+                        <p id="statTodayProgress" class="font-serif text-3xl font-semibold text-ink-900 dark:text-alabaster-50 mt-1 tabular-nums">0 / 0</p>
+                        <p id="statTodayStatusText" class="text-[11px] text-sage-600 dark:text-sage-500 font-medium mt-1">Günü mühürle</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Bölüm Başlığı -->
+        <div class="flex items-center justify-between mb-5">
+            <div>
+                <h3 class="font-serif text-xl sm:text-2xl font-semibold text-ink-900 dark:text-alabaster-50">
+                    Aktif Kaçınma Zincirlerin
+                </h3>
+                <p class="text-xs text-ink-500 dark:text-ink-400 mt-0.5">
+                    Her kart canlı olarak güncellenir. Günü tamamladığında onaylamayı unutma.
+                </p>
+            </div>
+        </div>
+
+        <!-- Boş Durum (Empty State) -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center text-center py-16 px-6 bg-white dark:bg-ink-900 border border-dashed border-alabaster-300 dark:border-ink-700 rounded-3xl">
+            <div class="w-16 h-16 rounded-2xl bg-alabaster-100 dark:bg-ink-800 flex items-center justify-center text-3xl mb-4">
+                🌿
+            </div>
+            <h4 class="font-serif text-2xl font-medium text-ink-900 dark:text-alabaster-50 mb-2">
+                Henüz bir zincir başlatmadın
+            </h4>
+            <p class="text-sm text-ink-500 dark:text-ink-400 max-w-md mb-6 leading-relaxed">
+                Hayatından çıkarmak istediğin bir alışkanlığı seç, yerine koyacağın sağlıklı alternatifi belirle ve sayacı başlat.
+            </p>
+            <button onclick="openAddModal()" class="px-6 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white font-semibold text-sm transition-all shadow-sm">
+                + İlk Hedefimi Oluştur
+            </button>
+        </div>
+
+        <!-- Bento-Grid Alışkanlık Kartları Izgarası -->
+        <div id="habitsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Dinamik Bento Kartlar Buraya Render Edilecek -->
+        </div>
+
+    </main>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-alabaster-200 dark:border-ink-800 py-6 mt-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-500 dark:text-ink-400">
+            <p>Sükûn — Tüm verilerin yalnızca tarayıcında (<code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-alabaster-100 dark:bg-ink-800">localStorage</code>) saklanır.</p>
+            <p class="font-serif italic text-sm text-ink-700 dark:text-alabaster-200">“Damlalar taşı deler.”</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: YENİ HEDEF EKLEME MODALI                                     -->
+    <!-- ===================================================================== -->
+    <div id="addModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl w-full max-w-lg p-6 sm:p-7 shadow-2xl animate-modal max-h-[92vh] overflow-y-auto">
+            
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="font-serif text-2xl font-semibold text-ink-900 dark:text-alabaster-50">Yeni Yapmama Hedefi</h3>
+                    <p class="text-xs text-ink-500 dark:text-ink-400 mt-0.5">Kendine yeni bir özgürlük alanı aç.</p>
+                </div>
+                <button onclick="closeAddModal()" class="w-9 h-9 rounded-xl bg-alabaster-100 dark:bg-ink-800 hover:bg-alabaster-200 dark:hover:bg-ink-700 text-ink-700 dark:text-alabaster-200 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form id="addHabitForm" onsubmit="handleAddHabit(event)" class="space-y-5">
+                
+                <!-- Hedef Adı -->
+                <div>
+                    <label class="block text-xs font-semibold text-ink-700 dark:text-alabaster-200 mb-1.5">
+                        Neyi yapmamaya karar verdin? *
+                    </label>
+                    <input type="text" id="habitTitle" required placeholder="Örn: Rafine şeker tüketmemek, Gece telefona bakmamak..." 
+                        class="w-full bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-700 rounded-xl px-4 py-3 text-sm text-ink-900 dark:text-alabaster-50 placeholder-ink-400 focus:outline-none focus:border-sage-500 transition-colors">
+                </div>
+
+                <!-- İkon Seçici -->
+                <div>
+                    <label class="block text-xs font-semibold text-ink-700 dark:text-alabaster-200 mb-1.5">
+                        Sembol Seç
+                    </label>
+                    <div id="emojiSelector" class="grid grid-cols-7 gap-2 bg-alabaster-50 dark:bg-ink-950 p-2.5 rounded-2xl border border-alabaster-200 dark:border-ink-800">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                    <input type="hidden" id="selectedEmoji" value="🌿">
+                </div>
+
+                <!-- Renk Paleti Seçici -->
+                <div>
+                    <label class="block text-xs font-semibold text-ink-700 dark:text-alabaster-200 mb-1.5">
+                        Kart Vurgu Rengi
+                    </label>
+                    <div id="colorSelector" class="flex flex-wrap items-center gap-3 bg-alabaster-50 dark:bg-ink-950 p-3 rounded-2xl border border-alabaster-200 dark:border-ink-800">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+                    <input type="hidden" id="selectedColor" value="sage">
+                </div>
+
+                <!-- Başlangıç Tarihi ve Saati -->
+                <div>
+                    <label class="block text-xs font-semibold text-ink-700 dark:text-alabaster-200 mb-1.5">
+                        Başlangıç Tarihi ve Saati
+                    </label>
+                    <input type="datetime-local" id="habitStartTime" required
+                        class="w-full bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-700 rounded-xl px-4 py-3 text-sm text-ink-900 dark:text-alabaster-50 focus:outline-none focus:border-sage-500 transition-colors dark:[color-scheme:dark]">
+                </div>
+
+                <!-- Yerine Ne Yapacağım? (Alternatif Eylem) -->
+                <div>
+                    <label class="block text-xs font-semibold text-ink-700 dark:text-alabaster-200 mb-1.5">
+                        Yerine Ne Yapacağım? <span class="text-ink-400 font-normal">(Dürtü anı kalkanı)</span>
+                    </label>
+                    <input type="text" id="habitAlternative" placeholder="Örn: Canım istediğinde 1 bardak bitki çayı demleyip 5 sayfa kitap okuyacağım" 
+                        class="w-full bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-700 rounded-xl px-4 py-3 text-sm text-ink-900 dark:text-alabaster-50 placeholder-ink-400 focus:outline-none focus:border-sage-500 transition-colors">
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeAddModal()" class="flex-1 py-3 rounded-xl bg-alabaster-100 dark:bg-ink-800 hover:bg-alabaster-200 dark:hover:bg-ink-700 text-ink-700 dark:text-alabaster-200 text-sm font-semibold transition-colors">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition-all">
+                        Zinciri Başlat
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: EMPATİK SIFIRLAMA ONAY MODALI                                -->
+    <!-- ===================================================================== -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl w-full max-w-md p-6 sm:p-7 shadow-2xl animate-modal text-center">
+            <div class="w-14 h-14 rounded-2xl bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-100 flex items-center justify-center text-2xl mx-auto mb-4">
+                🍂
+            </div>
+            <h3 class="font-serif text-2xl font-semibold text-ink-900 dark:text-alabaster-50 mb-2">
+                Düşmek yolculuğun doğasında var
+            </h3>
+            <p class="text-sm text-ink-500 dark:text-ink-400 mb-4 leading-relaxed">
+                Kendine şefkat göster. Şu ana kadar koruduğun <strong id="resetCurrentDuration" class="text-ink-900 dark:text-alabaster-50"></strong> irade pratiğin seninle kalıyor. Eğer bu senin en iyi derecense <span class="text-sage-600 dark:text-sage-500 font-semibold">En Uzun Rekor</span> olarak saklanacak.
+            </p>
+            <div class="p-3.5 rounded-2xl bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-800 text-xs text-ink-500 dark:text-ink-400 mb-6">
+                “Önemli olan zincirin hiç kopmaması değil, koptuğu yerden yeniden bağlayabilmektir.”
+            </div>
+            
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-3 rounded-xl bg-alabaster-100 dark:bg-ink-800 hover:bg-alabaster-200 dark:hover:bg-ink-700 text-ink-700 dark:text-alabaster-200 text-sm font-semibold transition-colors">
+                    Vazgeç, Devam Et
+                </button>
+                <button onclick="confirmResetHabit()" class="flex-1 py-3 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold transition-all">
+                    Sıfırla ve Yeniden Başla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: SİLME ONAY MODALI                                           -->
+    <!-- ===================================================================== -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-ink-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl w-full max-w-sm p-6 shadow-2xl animate-modal text-center">
+            <h3 class="font-serif text-xl font-semibold text-ink-900 dark:text-alabaster-50 mb-2">Hedefi Kaldır</h3>
+            <p class="text-sm text-ink-500 dark:text-ink-400 mb-6">
+                Bu alışkanlık kartını ve geçmiş rekorlarını kalıcı olarak silmek istediğine emin misin?
+            </p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-alabaster-100 dark:bg-ink-800 text-ink-700 dark:text-alabaster-200 text-sm font-semibold transition-colors">
+                    İptal
+                </button>
+                <button onclick="confirmDeleteHabit()" class="flex-1 py-2.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white text-sm font-semibold transition-colors">
+                    Evet, Sil
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: TAM EKRAN / ODAKLI "DÜRTÜ GELDİ!" (4-7-8 NEFES & KALKAN)     -->
+    <!-- ===================================================================== -->
+    <div id="urgeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#FAF9F6]/95 dark:bg-[#121312]/95 backdrop-blur-xl p-4 overflow-y-auto">
+        <div class="w-full max-w-xl mx-auto bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-6 sm:p-8 shadow-2xl animate-modal relative my-auto">
+            
+            <!-- Üst Kapatma Çubuğu -->
+            <div class="flex items-center justify-between mb-6">
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-100 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-terracotta-500 animate-pulse"></span>
+                    Dürtü Kalkanı & 4-7-8 Nefes
+                </span>
+                <button onclick="closeUrgeModal(false)" class="w-9 h-9 rounded-xl bg-alabaster-100 dark:bg-ink-800 hover:bg-alabaster-200 dark:hover:bg-ink-700 text-ink-700 dark:text-alabaster-200 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="text-center mb-6">
+                <h3 class="font-serif text-2xl sm:text-3xl font-semibold text-ink-900 dark:text-alabaster-50">
+                    Dur, nefes al ve dalganın geçmesini izle.
+                </h3>
+                <p class="text-xs sm:text-sm text-ink-500 dark:text-ink-400 mt-1.5">
+                    Bir dürtü okyanus dalgası gibidir; yükselir, zirve yapar ve birkaç dakika içinde sönümlenir.
+                </p>
+            </div>
+
+            <!-- İnteraktif 4-7-8 Nefes Egzersizi Alanı -->
+            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-6 mb-5 flex flex-col items-center justify-center text-center">
+                <div class="relative w-36 h-36 flex items-center justify-center mb-4">
+                    <!-- Dış Rehber Halka -->
+                    <div class="absolute inset-0 rounded-full border border-dashed border-sage-500/40"></div>
+                    <!-- Nefes Alan Dinamik Daire -->
+                    <div id="breath-circle" class="w-20 h-20 rounded-full bg-sage-500/20 dark:bg-sage-500/25 border-2 border-sage-500 flex items-center justify-center shadow-inner">
+                        <span id="breath-counter" class="font-serif text-2xl font-semibold text-sage-700 dark:text-sage-100 tabular-nums">4-7-8</span>
+                    </div>
+                </div>
+                <p id="breath-instruction" class="text-sm font-semibold text-ink-900 dark:text-alabaster-50">
+                    Nefes Egzersizine Hazır Mısın?
+                </p>
+                <p id="breath-subtext" class="text-xs text-ink-500 dark:text-ink-400 mt-1">
+                    4 sn burundan al • 7 sn tut • 8 sn ağızdan yavaşça ver
+                </p>
+                <button id="breathToggleBtn" onclick="toggleBreathingExercise()" class="mt-3.5 px-4 py-1.5 rounded-full bg-white dark:bg-ink-800 border border-alabaster-200 dark:border-ink-700 text-xs font-semibold text-sage-600 dark:text-sage-500 hover:bg-sage-50 transition-colors">
+                    Egzersizi Başlat
+                </button>
+            </div>
+
+            <!-- Kullanıcının Tanımladığı Alternatif Eylem (Varsa) -->
+            <div id="personalUrgeBox" class="hidden mb-5 p-4 rounded-2xl bg-sage-50 dark:bg-sage-500/15 border border-sage-500/30">
+                <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sage-700 dark:text-sage-100 mb-1">
+                    <span>🧭 Senin Belirlediğin Alternatif Plan:</span>
+                </div>
+                <p id="personalUrgeText" class="text-sm font-medium text-ink-900 dark:text-alabaster-50 leading-relaxed"></p>
+            </div>
+
+            <!-- Rastgele Dikkat Dağıtıcı Mini Görev Önerisi -->
+            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200 dark:border-ink-800 rounded-2xl p-4 mb-6">
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-semibold text-terracotta-600 dark:text-terracotta-100">
+                        ⚡ Hızlı Dikkat Dağıtıcı Mini Görev
+                    </span>
+                    <button onclick="nextUrgeSuggestion()" class="text-xs font-medium text-ink-500 hover:text-ink-900 dark:text-ink-400 dark:hover:text-alabaster-50 flex items-center gap-1 transition-colors">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Değiştir</span>
+                    </button>
+                </div>
+                <p id="urgeSuggestionText" class="text-sm font-medium text-ink-800 dark:text-alabaster-100 leading-relaxed">
+                    Mutfağa git, büyük bir bardak soğuk su doldur ve her yudumu hissederek yavaşça iç.
+                </p>
+            </div>
+
+            <!-- Zafer Butonu -->
+            <button onclick="closeUrgeModal(true)" class="w-full py-3.5 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span>Dürtüyü Atlattım, Zincirim Güvende</span>
+            </button>
+
+        </div>
+    </div>
+
+    <!-- Bildirim (Toast) Alanı -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT UYGULAMA MANTIĞI                                           -->
+    <!-- ===================================================================== -->
+    <script>
+        // --- SABİTLER & YAPILANDIRMA ---
+        const STORAGE_KEY = 'sukun_yapmama_sayaci_v2';
+        const THEME_KEY = 'sukun_theme_pref';
+
+        const EMOJIS = ['🌿', '🚫', '🍬', '📱', '☕', '🚭', '🍷', '🎮', '🛒', '🛌', '🧠', '📖', '🧘', '✨'];
+
+        // Zen & Editorial Renk Paleti
+        const PALETTES = {
+            sage: {
+                name: 'Adaçayı',
+                hex: '#4A7C59',
+                badgeBg: 'bg-sage-50 dark:bg-sage-500/15',
+                badgeText: 'text-sage-700 dark:text-sage-100',
+                border: 'border-sage-500/30',
+                barBg: 'bg-sage-500',
+                accentText: 'text-sage-600 dark:text-sage-500',
+                dot: 'bg-[#4A7C59]'
+            },
+            terracotta: {
+                name: 'Terakota',
+                hex: '#C86D51',
+                badgeBg: 'bg-terracotta-50 dark:bg-terracotta-500/15',
+                badgeText: 'text-terracotta-600 dark:text-terracotta-100',
+                border: 'border-terracotta-500/30',
+                barBg: 'bg-terracotta-500',
+                accentText: 'text-terracotta-600 dark:text-terracotta-100',
+                dot: 'bg-[#C86D51]'
+            },
+            ochre: {
+                name: 'Safran',
+                hex: '#B8860B',
+                badgeBg: 'bg-amber-50 dark:bg-amber-500/15',
+                badgeText: 'text-amber-700 dark:text-amber-200',
+                border: 'border-amber-500/30',
+                barBg: 'bg-amber-600',
+                accentText: 'text-amber-700 dark:text-amber-300',
+                dot: 'bg-[#B8860B]'
+            },
+            slate: {
+                name: 'Arduvaz',
+                hex: '#475569',
+                badgeBg: 'bg-slate-100 dark:bg-slate-500/15',
+                badgeText: 'text-slate-700 dark:text-slate-200',
+                border: 'border-slate-500/30',
+                barBg: 'bg-slate-600',
+                accentText: 'text-slate-700 dark:text-slate-300',
+                dot: 'bg-[#475569]'
+            },
+            plum: {
+                name: 'Mürdüm',
+                hex: '#7E4A68',
+                badgeBg: 'bg-pink-50 dark:bg-pink-500/15',
+                badgeText: 'text-pink-800 dark:text-pink-200',
+                border: 'border-pink-500/30',
+                barBg: 'bg-[#7E4A68]',
+                accentText: 'text-[#7E4A68] dark:text-pink-300',
+                dot: 'bg-[#7E4A68]'
+            }
+        };
+
+        // Kilometre Taşları (1g, 3g, 7g, 14g, 30g, 90g)
+        const MILESTONES = [
+            { id: '1g', short: '1g', label: '1 Gün', seconds: 86400, icon: '🌱' },
+            { id: '3g', short: '3g', label: '3 Gün', seconds: 3 * 86400, icon: '🌿' },
+            { id: '7g', short: '7g', label: '7 Gün', seconds: 7 * 86400, icon: '🛡️' },
+            { id: '14g', short: '14g', label: '14 Gün', seconds: 14 * 86400, icon: '🧭' },
+            { id: '30g', short: '30g', label: '30 Gün', seconds: 30 * 86400, icon: '🏛️' },
+            { id: '90g', short: '90g', label: '90 Gün', seconds: 90 * 86400, icon: '👑' }
+        ];
+
+        // Dikkat Dağıtıcı Mini Görevler
+        const URGE_TASKS = [
+            "Mutfağa git, büyük bir bardak soğuk su doldur ve her yudumu hissederek yavaşça iç.",
+            "Bulunduğun odanın penceresini aç, yüzüne vuran havayı hisset ve 10 derin nefes al.",
+            "Ellerini ve yüzünü soğuk suyla yıka; sinir sistemine anında 'yenilen' sinyali gönder.",
+            "Olduğun yerde 15 squat veya 20 saniye esneme hareketi yaparak bedenindeki gerilimi boşalt.",
+            "Masandaki veya odandaki dağınık tek bir köşeyi 3 dakika boyunca sükûnetle toparla.",
+            "Sevdiğin bir arkadaşına veya aile üyesine sadece halini hatırını soran sıcak bir mesaj yaz.",
+            "Bir kâğıt kalem al ve bu alışkanlığı bırakmak istemenin en güçlü 3 nedenini yeniden yaz."
+        ];
+
+        // --- UYGULAMA DURUMU (STATE) ---
+        let habits = [];
+        let activeResetId = null;
+        let activeDeleteId = null;
+        let currentUrgeIdx = 0;
+
+        // 4-7-8 Nefes Egzersizi Durumu
+        let breathingInterval = null;
+        let isBreathingActive = false;
+
+        // --- BAŞLATMA (INIT) ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initTheme();
+            setHeaderDate();
+            initFormSelectors();
+            loadHabits();
+            renderAll();
+
+            // Her saniye canlı sayaçları ve istatistikleri güncelle
+            setInterval(() => {
+                updateLiveTimers();
+                updateTopStats();
+            }, 1000);
+        });
+
+        // --- TEMA YÖNETİMİ (AYDINLIK ZEN / GECE MODU) ---
+        function initTheme() {
+            const savedTheme = localStorage.getItem(THEME_KEY);
+            if (savedTheme === 'dark') {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        }
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            const isDark = html.classList.contains('dark');
+            localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+        }
+
+        function setHeaderDate() {
+            const now = new Date();
+            const formatted = now.toLocaleDateString('tr-TR', {
+                weekday: 'long',
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+            document.getElementById('currentDateDisplay').textContent = formatted;
+        }
+
+        // --- VERİ YÖNETİMİ (LOCALSTORAGE + ÖRNEK BAŞLANGIÇ VERİLERİ) ---
+        function loadHabits() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    habits = JSON.parse(raw);
+                } else {
+                    const now = Date.now();
+                    habits = [
+                        {
+                            id: 'sample-1',
+                            title: 'Rafine Şeker Tüketmemek',
+                            emoji: '🍬',
+                            color: 'sage',
+                            startTime: now - (4 * 86400 * 1000) - (7 * 3600 * 1000), // 4 gün 7 saat önce
+                            bestStreakSeconds: 12 * 86400,
+                            cleanDaysMarked: [],
+                            alternativeAction: 'Tatlı isteği geldiğinde 1 fincan tarçınlı bitki çayı demleyip 5 çiğ badem yiyeceğim.'
+                        },
+                        {
+                            id: 'sample-2',
+                            title: 'Yatmadan Önce Telefona Bakmamak',
+                            emoji: '📱',
+                            color: 'terracotta',
+                            startTime: now - (8 * 86400 * 1000) - (3 * 3600 * 1000), // 8 gün 3 saat önce
+                            bestStreakSeconds: 8 * 86400,
+                            cleanDaysMarked: [getTodayDateString()],
+                            alternativeAction: 'Telefonu salon şarja bırakıp başucumdaki kitaptan en az 10 sayfa okuyacağım.'
+                        },
+                        {
+                            id: 'sample-3',
+                            title: 'Gereksiz Harcama Yapmamak',
+                            emoji: '🛒',
+                            color: 'ochre',
+                            startTime: now - (1 * 86400 * 1000) - (14 * 3600 * 1000), // 1 gün 14 saat önce
+                            bestStreakSeconds: 6 * 86400,
+                            cleanDaysMarked: [],
+                            alternativeAction: 'Sepete eklediğim ürünü hemen almak yerine 48 saat bekleme listesine yazacağım.'
+                        }
+                    ];
+                    saveHabits();
+                }
+            } catch (err) {
+                console.error('Veri yükleme hatası:', err);
+                habits = [];
+            }
+        }
+
+        function saveHabits() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(habits));
+            } catch (err) {
+                console.error('Veri kaydetme hatası:', err);
+            }
+        }
+
+        // --- ZAMAN HESAPLAMA YARDIMCILARI ---
+        function getElapsedSeconds(startTime) {
+            const diff = Math.floor((Date.now() - startTime) / 1000);
+            return diff > 0 ? diff : 0;
+        }
+
+        function getDurationParts(totalSeconds) {
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return { days, hours, minutes, seconds };
+        }
+
+        function formatHumanDuration(totalSeconds) {
+            const { days, hours, minutes } = getDurationParts(totalSeconds);
+            if (days > 0) return `${days} gün ${hours} saat`;
+            if (hours > 0) return `${hours} saat ${minutes} dakika`;
+            return `${minutes} dakika`;
+        }
+
+        function getTodayDateString() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        // --- FORM SEÇİCİLERİ ---
+        function initFormSelectors() {
+            const emojiBox = document.getElementById('emojiSelector');
+            emojiBox.innerHTML = EMOJIS.map((em, i) => `
+                <button type="button" onclick="selectEmoji('${em}', this)"
+                    class="emoji-opt h-9 rounded-xl flex items-center justify-center text-lg transition-all ${i === 0 ? 'bg-sage-500/20 border border-sage-500 scale-105' : 'hover:bg-alabaster-100 dark:hover:bg-ink-800 border border-transparent'}">
+                    ${em}
+                </button>
+            `).join('');
+
+            const colorBox = document.getElementById('colorSelector');
+            colorBox.innerHTML = Object.entries(PALETTES).map(([key, val], i) => `
+                <button type="button" onclick="selectColor('${key}', this)"
+                    class="color-opt flex items-center gap-2 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${i === 0 ? 'border-ink-900 dark:border-alabaster-50 bg-white dark:bg-ink-800 shadow-xs' : 'border-transparent opacity-70 hover:opacity-100'}">
+                    <span class="w-3 h-3 rounded-full ${val.dot}"></span>
+                    <span class="text-ink-800 dark:text-alabaster-200">${val.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectEmoji(em, btn) {
+            document.getElementById('selectedEmoji').value = em;
+            document.querySelectorAll('.emoji-opt').forEach(el => {
+                el.className = 'emoji-opt h-9 rounded-xl flex items-center justify-center text-lg transition-all hover:bg-alabaster-100 dark:hover:bg-ink-800 border border-transparent';
+            });
+            btn.className = 'emoji-opt h-9 rounded-xl flex items-center justify-center text-lg transition-all bg-sage-500/20 border border-sage-500 scale-105';
+        }
+
+        function selectColor(key, btn) {
+            document.getElementById('selectedColor').value = key;
+            document.querySelectorAll('.color-opt').forEach(el => {
+                el.className = 'color-opt flex items-center gap-2 px-3 py-1.5 rounded-xl border border-transparent text-xs font-medium transition-all opacity-70 hover:opacity-100';
+            });
+            btn.className = 'color-opt flex items-center gap-2 px-3 py-1.5 rounded-xl border border-ink-900 dark:border-alabaster-50 bg-white dark:bg-ink-800 shadow-xs text-xs font-medium transition-all';
+        }
+
+        // --- EKRAN ÇİZİMİ (RENDER) ---
+        function renderAll() {
+            renderHabits();
+            updateTopStats();
+        }
+
+        function renderHabits() {
+            const grid = document.getElementById('habitsGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (habits.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                empty.classList.add('flex');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            empty.classList.remove('flex');
+
+            const todayStr = getTodayDateString();
+            const radius = 24;
+            const circumference = 2 * Math.PI * radius;
+
+            grid.innerHTML = habits.map(habit => {
+                const palette = PALETTES[habit.color] || PALETTES.sage;
+                const elapsed = getElapsedSeconds(habit.startTime);
+                const { days, hours, minutes, seconds } = getDurationParts(elapsed);
+                const bestSeconds = Math.max(elapsed, habit.bestStreakSeconds || 0);
+                const bestDays = Math.floor(bestSeconds / 86400);
+
+                // Kilometre Taşı İlerleme Hesabı
+                let nextMilestone = MILESTONES.find(m => elapsed < m.seconds);
+                let prevSeconds = 0;
+                if (nextMilestone) {
+                    const idx = MILESTONES.indexOf(nextMilestone);
+                    prevSeconds = idx > 0 ? MILESTONES[idx - 1].seconds : 0;
+                }
+
+                let progressPct = 100;
+                let nextLabel = 'Tüm rozetler tamamlandı';
+                if (nextMilestone) {
+                    const span = nextMilestone.seconds - prevSeconds;
+                    const done = elapsed - prevSeconds;
+                    progressPct = Math.min(100, Math.max(3, (done / span) * 100));
+                    nextLabel = `Sıradaki: ${nextMilestone.icon} ${nextMilestone.label}`;
+                }
+
+                const strokeDashoffset = circumference - (progressPct / 100) * circumference;
+                const isCleanedToday = (habit.cleanDaysMarked || []).includes(todayStr);
+
+                // Kilometre Taşı (1g, 3g, 7g, 14g, 30g, 90g) Rozet Şeridi
+                const milestonesHtml = MILESTONES.map(m => {
+                    const unlocked = elapsed >= m.seconds;
+                    return `
+                        <div title="${m.label} (${unlocked ? 'Kazanıldı' : 'Kilitli'})"
+                            class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border text-center transition-all ${
+                                unlocked 
+                                ? `${palette.badgeBg} ${palette.border} opacity-100` 
+                                : 'bg-alabaster-50/70 dark:bg-ink-950/60 border-alabaster-200/70 dark:border-ink-800 opacity-40 grayscale'
+                            }">
+                            <span class="text-xs sm:text-sm leading-none">${m.icon}</span>
+                            <span class="text-[10px] font-semibold mt-1 ${unlocked ? palette.badgeText : 'text-ink-400'}">${m.short}</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                <article id="habit-card-${habit.id}" class="bento-card bg-white dark:bg-ink-900 border border-alabaster-200 dark:border-ink-800 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-[0_2px_14px_rgba(26,28,26,0.03)]">
+                    
+                    <div>
+                        <!-- Kart Üst Bilgisi + Dairesel İlerleme Halkası -->
+                        <div class="flex items-start justify-between gap-3 mb-5">
+                            <div class="flex items-center gap-3.5">
+                                <!-- Dairesel İlerleme Halkası & Emoji -->
+                                <div class="relative w-14 h-14 flex items-center justify-center shrink-0">
+                                    <svg class="w-14 h-14" viewBox="0 0 56 56">
+                                        <circle cx="28" cy="28" r="${radius}" fill="none" stroke="currentColor" stroke-width="3.5" class="text-alabaster-200 dark:text-ink-800" />
+                                        <circle id="ring-${habit.id}" cx="28" cy="28" r="${radius}" fill="none" stroke="${palette.hex}" stroke-width="3.5" stroke-linecap="round"
+                                            stroke-dasharray="${circumference}" stroke-dashoffset="${strokeDashoffset}" class="progress-ring-circle" />
+                                    </svg>
+                                    <span class="absolute text-xl">${habit.emoji}</span>
+                                </div>
+
+                                <div>
+                                    <h4 class="font-serif text-xl font-semibold text-ink-900 dark:text-alabaster-50 leading-snug">
+                                        ${escapeHtml(habit.title)}
+                                    </h4>
+                                    <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-ink-500 dark:text-ink-400">
+                                        <span>Rekor: <strong id="best-${habit.id}" class="text-ink-800 dark:text-alabaster-200">${bestDays} Gün</strong></span>
+                                        <span>•</span>
+                                        <span>${new Date(habit.startTime).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} başlangıç</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sağ Üst Minimal Silme Butonu -->
+                            <button onclick="openDeleteModal('${habit.id}')" title="Hedefi Kaldır"
+                                class="w-8 h-8 rounded-xl text-ink-400 hover:text-terracotta-600 hover:bg-terracotta-50 dark:hover:bg-terracotta-500/15 flex items-center justify-center transition-colors shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <!-- Canlı Gün / Saat / Dakika / Saniye Sayacı -->
+                        <div class="grid grid-cols-4 gap-2.5 mb-5">
+                            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200/80 dark:border-ink-800 rounded-2xl py-3 px-2 text-center">
+                                <div id="days-${habit.id}" class="font-serif text-2xl sm:text-[26px] font-semibold text-ink-900 dark:text-alabaster-50 tabular-nums leading-none">${days}</div>
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-ink-400 mt-1.5">Gün</div>
+                            </div>
+                            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200/80 dark:border-ink-800 rounded-2xl py-3 px-2 text-center">
+                                <div id="hours-${habit.id}" class="font-serif text-2xl sm:text-[26px] font-semibold text-ink-900 dark:text-alabaster-50 tabular-nums leading-none">${String(hours).padStart(2, '0')}</div>
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-ink-400 mt-1.5">Saat</div>
+                            </div>
+                            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200/80 dark:border-ink-800 rounded-2xl py-3 px-2 text-center">
+                                <div id="minutes-${habit.id}" class="font-serif text-2xl sm:text-[26px] font-semibold text-ink-900 dark:text-alabaster-50 tabular-nums leading-none">${String(minutes).padStart(2, '0')}</div>
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-ink-400 mt-1.5">Dakika</div>
+                            </div>
+                            <div class="bg-alabaster-50 dark:bg-ink-950 border border-alabaster-200/80 dark:border-ink-800 rounded-2xl py-3 px-2 text-center">
+                                <div id="seconds-${habit.id}" class="font-serif text-2xl sm:text-[26px] font-semibold ${palette.accentText} tabular-nums leading-none">${String(seconds).padStart(2, '0')}</div>
+                                <div class="text-[10px] font-semibold uppercase tracking-wider text-ink-400 mt-1.5">Saniye</div>
+                            </div>
+                        </div>
+
+                        <!-- Alternatif Eylem Etiketi (Varsa) -->
+                        ${habit.alternativeAction ? `
+                            <div class="mb-5 px-3.5 py-2.5 rounded-2xl bg-alabaster-50 dark:bg-ink-950/80 border border-alabaster-200/70 dark:border-ink-800 flex items-start gap-2.5">
+                                <span class="text-sm mt-0.5 shrink-0">🧭</span>
+                                <p class="text-xs text-ink-700 dark:text-alabaster-200 leading-relaxed">
+                                    <span class="font-semibold text-ink-900 dark:text-alabaster-50">Alternatif Plan:</span> ${escapeHtml(habit.alternativeAction)}
+                                </p>
+                            </div>
+                        ` : ''}
+
+                        <!-- Kilometre Taşı İlerleme Çubuğu & Rozetler -->
+                        <div class="mb-5">
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span id="ms-label-${habit.id}" class="font-medium text-ink-500 dark:text-ink-400">${nextLabel}</span>
+                                <span id="ms-pct-${habit.id}" class="font-semibold ${palette.accentText} tabular-nums">%${Math.floor(progressPct)}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-alabaster-100 dark:bg-ink-800 rounded-full overflow-hidden mb-3">
+                                <div id="ms-bar-${habit.id}" class="h-full ${palette.barBg} rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                            </div>
+                            <div class="grid grid-cols-6 gap-1.5">
+                                ${milestonesHtml}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alt Kontrol Butonları -->
+                    <div class="pt-4 border-t border-alabaster-100 dark:border-ink-800 flex flex-wrap items-center gap-2">
+                        <!-- Bugünü Mühürle / Temiz Geçtim -->
+                        <button onclick="markCleanToday('${habit.id}')"
+                            class="flex-1 min-w-[140px] py-2.5 px-3 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1.5 active:scale-95 ${
+                                isCleanedToday
+                                ? 'bg-sage-50 dark:bg-sage-500/20 text-sage-700 dark:text-sage-100 border border-sage-500/30 cursor-default'
+                                : 'bg-ink-900 dark:bg-alabaster-50 hover:bg-ink-800 dark:hover:bg-alabaster-200 text-white dark:text-ink-950'
+                            }">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>${isCleanedToday ? 'Bugün Tamamlandı' : 'Bugünü Onayla'}</span>
+                        </button>
+
+                        <!-- Hızlı Dürtü Kalkanı Butonu -->
+                        <button onclick="openUrgeModal('${habit.id}')" title="Dürtü Geldi! Kalkanı Aç"
+                            class="py-2.5 px-3 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 hover:bg-terracotta-100 dark:hover:bg-terracotta-500/25 text-terracotta-600 dark:text-terracotta-100 border border-terracotta-500/25 text-xs font-semibold transition-all flex items-center gap-1.5 active:scale-95">
+                            <span>🛡️ Dürtü</span>
+                        </button>
+
+                        <!-- Empatik Sıfırla Butonu -->
+                        <button onclick="openResetModal('${habit.id}')" title="Zincir bozulduysa sıfırla"
+                            class="py-2.5 px-3 rounded-xl bg-alabaster-100 dark:bg-ink-800 hover:bg-alabaster-200 dark:hover:bg-ink-700 text-ink-700 dark:text-alabaster-200 text-xs font-medium transition-all active:scale-95">
+                            Sıfırla
+                        </button>
+                    </div>
+
+                </article>
+                `;
+            }).join('');
+        }
+
+        // --- CANLI SAYAÇ GÜNCELLEME ---
+        function updateLiveTimers() {
+            const radius = 24;
+            const circumference = 2 * Math.PI * radius;
+
+            habits.forEach(habit => {
+                const elapsed = getElapsedSeconds(habit.startTime);
+                const { days, hours, minutes, seconds } = getDurationParts(elapsed);
+
+                const elD = document.getElementById(`days-${habit.id}`);
+                const elH = document.getElementById(`hours-${habit.id}`);
+                const elM = document.getElementById(`minutes-${habit.id}`);
+                const elS = document.getElementById(`seconds-${habit.id}`);
+
+                if (elD) elD.textContent = days;
+                if (elH) elH.textContent = String(hours).padStart(2, '0');
+                if (elM) elM.textContent = String(minutes).padStart(2, '0');
+                if (elS) elS.textContent = String(seconds).padStart(2, '0');
+
+                // Rekor güncellemesi
+                const bestSeconds = Math.max(elapsed, habit.bestStreakSeconds || 0);
+                const elBest = document.getElementById(`best-${habit.id}`);
+                if (elBest) elBest.textContent = `${Math.floor(bestSeconds / 86400)} Gün`;
+
+                // İlerleme çubuğu ve dairesel halka
+                let nextMilestone = MILESTONES.find(m => elapsed < m.seconds);
+                if (nextMilestone) {
+                    const idx = MILESTONES.indexOf(nextMilestone);
+                    const prevSeconds = idx > 0 ? MILESTONES[idx - 1].seconds : 0;
+                    const progressPct = Math.min(100, Math.max(3, ((elapsed - prevSeconds) / (nextMilestone.seconds - prevSeconds)) * 100));
+
+                    const elBar = document.getElementById(`ms-bar-${habit.id}`);
+                    const elPct = document.getElementById(`ms-pct-${habit.id}`);
+                    const elRing = document.getElementById(`ring-${habit.id}`);
+
+                    if (elBar) elBar.style.width = `${progressPct}%`;
+                    if (elPct) elPct.textContent = `%${Math.floor(progressPct)}`;
+                    if (elRing) elRing.style.strokeDashoffset = circumference - (progressPct / 100) * circumference;
+                }
+            });
+        }
+
+        // --- ÜST BENTO İSTATİSTİK ÖZETİ ---
+        function updateTopStats() {
+            let totalActiveDays = 0;
+            let bestRecordSeconds = 0;
+            let totalBadges = 0;
+            let cleanedTodayCount = 0;
+            const todayStr = getTodayDateString();
+
+            habits.forEach(h => {
+                const elapsed = getElapsedSeconds(h.startTime);
+                totalActiveDays += Math.floor(elapsed / 86400);
+
+                const best = Math.max(elapsed, h.bestStreakSeconds || 0);
+                if (best > bestRecordSeconds) bestRecordSeconds = best;
+
+                MILESTONES.forEach(m => {
+                    if (elapsed >= m.seconds) totalBadges++;
+                });
+
+                if ((h.cleanDaysMarked || []).includes(todayStr)) {
+                    cleanedTodayCount++;
+                }
+            });
+
+            document.getElementById('statTotalDays').textContent = `${totalActiveDays} Gün`;
+            document.getElementById('statActiveHabitsSub').textContent = `${habits.length} aktif hedef`;
+
+            document.getElementById('statBestRecord').textContent = `${Math.floor(bestRecordSeconds / 86400)} Gün`;
+            document.getElementById('statBadgesSub').textContent = `${totalBadges} rozet kazanıldı`;
+
+            document.getElementById('statTodayProgress').textContent = `${cleanedTodayCount} / ${habits.length}`;
+            const statusText = document.getElementById('statTodayStatusText');
+            if (habits.length === 0) {
+                statusText.textContent = 'Hedef bekleniyor';
+            } else if (cleanedTodayCount === habits.length) {
+                statusText.textContent = 'Bugün tamamen temiz ✨';
+            } else {
+                statusText.textContent = `${habits.length - cleanedTodayCount} hedef onay bekliyor`;
+            }
+        }
+
+        // --- YENİ HEDEF EKLEME ---
+        function openAddModal() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('habitStartTime').value = now.toISOString().slice(0, 16);
+
+            document.getElementById('addModal').classList.remove('hidden');
+            document.getElementById('addModal').classList.add('flex');
+            document.getElementById('habitTitle').focus();
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.add('hidden');
+            document.getElementById('addModal').classList.remove('flex');
+            document.getElementById('addHabitForm').reset();
+        }
+
+        function handleAddHabit(e) {
+            e.preventDefault();
+            const title = document.getElementById('habitTitle').value.trim();
+            const emoji = document.getElementById('selectedEmoji').value;
+            const color = document.getElementById('selectedColor').value;
+            const startStr = document.getElementById('habitStartTime').value;
+            const alternativeAction = document.getElementById('habitAlternative').value.trim();
+
+            if (!title) return;
+
+            const newHabit = {
+                id: 'habit-' + Date.now(),
+                title,
+                emoji,
+                color,
+                startTime: startStr ? new Date(startStr).getTime() : Date.now(),
+                bestStreakSeconds: 0,
+                cleanDaysMarked: [],
+                alternativeAction
+            };
+
+            habits.unshift(newHabit);
+            saveHabits();
+            renderAll();
+            closeAddModal();
+            showToast(`"${title}" zinciri başlatıldı.`);
+        }
+
+        // --- BUGÜNÜ ONAYLA ---
+        function markCleanToday(id) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+
+            const todayStr = getTodayDateString();
+            if (!habit.cleanDaysMarked) habit.cleanDaysMarked = [];
+
+            if (habit.cleanDaysMarked.includes(todayStr)) {
+                showToast('Bugün zaten onaylandı.');
+                return;
+            }
+
+            habit.cleanDaysMarked.push(todayStr);
+            saveHabits();
+            renderAll();
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 45,
+                    spread: 55,
+                    colors: ['#4A7C59', '#C86D51', '#E8E2D5'],
+                    origin: { y: 0.75 }
+                });
+            }
+            showToast('Bugün başarıyla mühürlendi! Harika gidiyorsun.');
+        }
+
+        // --- EMPATİK SIFIRLAMA ---
+        function openResetModal(id) {
+            const habit = habits.find(h => h.id === id);
+            if (!habit) return;
+
+            activeResetId = id;
+            const elapsed = getElapsedSeconds(habit.startTime);
+            document.getElementById('resetCurrentDuration').textContent = formatHumanDuration(elapsed);
+
+            document.getElementById('resetModal').classList.remove('hidden');
+            document.getElementById('resetModal').classList.add('flex');
+        }
+
+        function closeResetModal() {
+            activeResetId = null;
+            document.getElementById('resetModal').classList.add('hidden');
+            document.getElementById('resetModal').classList.remove('flex');
+        }
+
+        function confirmResetHabit() {
+            if (!activeResetId) return;
+            const habit = habits.find(h => h.id === activeResetId);
+            if (habit) {
+                const elapsed = getElapsedSeconds(habit.startTime);
+                if (elapsed > (habit.bestStreakSeconds || 0)) {
+                    habit.bestStreakSeconds = elapsed;
+                }
+                habit.startTime = Date.now();
+                const todayStr = getTodayDateString();
+                if (habit.cleanDaysMarked) {
+                    habit.cleanDaysMarked = habit.cleanDaysMarked.filter(d => d !== todayStr);
+                }
+                saveHabits();
+                renderAll();
+                showToast('Sayaç sıfırlandı. Yeniden başlamak cesaret ister.');
+            }
+            closeResetModal();
+        }
+
+        // --- HEDEF SİLME ---
+        function openDeleteModal(id) {
+            activeDeleteId = id;
+            document.getElementById('deleteModal').classList.remove('hidden');
+            document.getElementById('deleteModal').classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            activeDeleteId = null;
+            document.getElementById('deleteModal').classList.add('hidden');
+            document.getElementById('deleteModal').classList.remove('flex');
+        }
+
+        function confirmDeleteHabit() {
+            if (!activeDeleteId) return;
+            habits = habits.filter(h => h.id !== activeDeleteId);
+            saveHabits();
+            renderAll();
+            closeDeleteModal();
+            showToast('Hedef kaldırıldı.');
+        }
+
+        // --- DÜRTÜ KALKANI & 4-7-8 NEFES EGZERSİZİ ---
+        function openUrgeModal(habitId = null) {
+            const personalBox = document.getElementById('personalUrgeBox');
+            const personalText = document.getElementById('personalUrgeText');
+
+            let altPlan = '';
+            if (habitId) {
+                const target = habits.find(h => h.id === habitId);
+                if (target && target.alternativeAction) {
+                    altPlan = `${target.emoji} ${target.title}: "${target.alternativeAction}"`;
+                }
+            } else {
+                const firstWithAlt = habits.find(h => h.alternativeAction && h.alternativeAction.trim() !== '');
+                if (firstWithAlt) {
+                    altPlan = `${firstWithAlt.emoji} ${firstWithAlt.title}: "${firstWithAlt.alternativeAction}"`;
+                }
+            }
+
+            if (altPlan) {
+                personalText.textContent = altPlan;
+                personalBox.classList.remove('hidden');
+            } else {
+                personalBox.classList.add('hidden');
+            }
+
+            nextUrgeSuggestion();
+            resetBreathingUI();
+            document.getElementById('urgeModal').classList.remove('hidden');
+            document.getElementById('urgeModal').classList.add('flex');
+        }
+
+        function closeUrgeModal(overcame = false) {
+            stopBreathingExercise();
+            document.getElementById('urgeModal').classList.add('hidden');
+            document.getElementById('urgeModal').classList.remove('flex');
+            if (overcame) {
+                showToast('İradene sahip çıktın! Zincirin güvende.');
+            }
+        }
+
+        function nextUrgeSuggestion() {
+            let next;
+            do {
+                next = Math.floor(Math.random() * URGE_TASKS.length);
+            } while (next === currentUrgeIdx && URGE_TASKS.length > 1);
+            currentUrgeIdx = next;
+            document.getElementById('urgeSuggestionText').textContent = URGE_TASKS[currentUrgeIdx];
+        }
+
+        // 4-7-8 Nefes Döngüsü Kontrolü
+        function toggleBreathingExercise() {
+            if (isBreathingActive) {
+                stopBreathingExercise();
+            } else {
+                startBreathingExercise();
+            }
+        }
+
+        function startBreathingExercise() {
+            isBreathingActive = true;
+            document.getElementById('breathToggleBtn').textContent = 'Durdur';
+            
+            const circle = document.getElementById('breath-circle');
+            const counter = document.getElementById('breath-counter');
+            const instruction = document.getElementById('breath-instruction');
+            const subtext = document.getElementById('breath-subtext');
+
+            // 19 saniyelik tam döngü: 0-4 Al (4s), 4-11 Tut (7s), 11-19 Ver (8s)
+            let tick = 0;
+
+            const runStep = () => {
+                const phaseSecond = tick % 19;
+
+                if (phaseSecond < 4) {
+                    // Nefes Al (4 sn)
+                    const remaining = 4 - phaseSecond;
+                    circle.style.transitionDuration = '4s';
+                    circle.style.transform = 'scale(1.55)';
+                    instruction.textContent = 'Burundan Derin Nefes Al...';
+                    subtext.textContent = 'Karnının yavaşça şiştiğini hisset';
+                    counter.textContent = remaining;
+                } else if (phaseSecond < 11) {
+                    // Nefesi Tut (7 sn)
+                    const remaining = 11 - phaseSecond;
+                    circle.style.transform = 'scale(1.55)';
+                    instruction.textContent = 'Nefesini Sükûnetle Tut...';
+                    subtext.textContent = 'Zihnindeki gerginliğin çözülmesine izin ver';
+                    counter.textContent = remaining;
+                } else {
+                    // Nefes Ver (8 sn)
+                    const remaining = 19 - phaseSecond;
+                    circle.style.transitionDuration = '8s';
+                    circle.style.transform = 'scale(1)';
+                    instruction.textContent = 'Ağızdan Yavaşça Nefes Ver...';
+                    subtext.textContent = 'Tüm dürtüyü nefesinle birlikte dışarı bırak';
+                    counter.textContent = remaining;
+                }
+                tick++;
+            };
+
+            runStep();
+            breathingInterval = setInterval(runStep, 1000);
+        }
+
+        function stopBreathingExercise() {
+            isBreathingActive = false;
+            if (breathingInterval) {
+                clearInterval(breathingInterval);
+                breathingInterval = null;
+            }
+            resetBreathingUI();
+        }
+
+        function resetBreathingUI() {
+            const circle = document.getElementById('breath-circle');
+            circle.style.transitionDuration = '0.5s';
+            circle.style.transform = 'scale(1)';
+            document.getElementById('breath-counter').textContent = '4-7-8';
+            document.getElementById('breath-instruction').textContent = 'Nefes Egzersizine Hazır Mısın?';
+            document.getElementById('breath-subtext').textContent = '4 sn burundan al • 7 sn tut • 8 sn ağızdan yavaşça ver';
+            document.getElementById('breathToggleBtn').textContent = 'Egzersizi Başlat';
+        }
+
+        // --- YARDIMCI BİLDİRİM & GÜVENLİK FONKSİYONLARI ---
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-ink-900 dark:bg-alabaster-50 text-white dark:text-ink-950 px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-medium flex items-center gap-2.5 transform transition-all duration-300 translate-y-3 opacity-0';
+            toast.innerHTML = `
+                <span class="w-2 h-2 rounded-full bg-sage-500"></span>
+                <span>${escapeHtml(message)}</span>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-3', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-3', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
